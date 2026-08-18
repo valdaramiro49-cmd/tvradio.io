@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV en Vivo – Canales aire</title>
+
+<style>
+/* ===== ESTILO GENERAL ===== */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #3b4cc0, #b39dfd); /* azul → violeta */
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 30px 10px;
+    color: #fff;
+}
+
+/* Contenedor principal */
+.container {
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    border-radius: 28px;
+    padding: 35px 25px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* Imagen redonda */
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid rgba(255,255,255,0.7);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+/* Titulos */
+.title {
+    margin: 18px 0 5px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.subtitle {
+    font-size: 15px;
+    opacity: 0.9;
+    margin-bottom: 15px;
+}
+
+.desc {
+    font-size: 14px;
+    opacity: 0.95;
+    line-height: 1.45;
+    margin-bottom: 25px;
+}
+
+/* ===== LINKS ===== */
+.link-card {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(8px);
+    border-radius: 18px;
+    text-decoration: none;
+    color: #fff;
+    font-size: 16px;
+    transition: 0.2s ease;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.link-card:hover {
+    transform: scale(1.04);
+    background: rgba(255,255,255,0.35);
+}
+
+.icon {
+    font-size: 24px;
+    margin-right: 12px;
+}
+
+.text {
+    text-align: left;
+    line-height: 1.2;
+}
+
+.text span {
+    display: block;
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    margin-top: 25px;
+    font-size: 15px;
+    opacity: 0.9;
+}
+
+.cafecito {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 20px;
+    background: #ffdd00;
+    color: #000;
+    border-radius: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    transition: 0.2s ease;
+}
+
+.cafecito:hover { transform: scale(1.08); }
+
+/* ===== CARTEL REMOTO CORREGIDO SIN ESPACIOS ===== */
+#cartel-remoto {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    width: 12%;         /* Ajustá este ancho a lo que necesites */
+    padding: 0;           /* Cero espacio interno */
+    margin: 0;
+    line-height: 0;      /* Elimina espacios fantasma de texto */
+    background: none;     /* Quitamos el fondo para que no se vea nada detrás */
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.20);
+    z-index: 9999;
+    overflow: hidden;    /* Recorta la imagen a los bordes redondeados */
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    animation: latido 2.2s infinite ease-in-out;
+}
+
+#cartel-remoto.mostrar { opacity: 1; transform: translateY(0); }
+
+#cerrar-cartel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: rgba(0,0,0,0.3); /* Fondo oscuro para que se vea la X */
+    color: white;
+    border: none;
+    width: 25px;
+    height: 25px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* La imagen ahora se adapta perfecto */
+#cartel-remoto img {
+    width: 100%;
+    height: auto;
+    display: block;      /* Crucial para eliminar espacio abajo y a la derecha */
+    border: none;
+}
+
+/* Latido */
+@keyframes latido {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+    
+    /* boton BLOQUEADOR en perfil */ 
+ .btn-perfil {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 14px 22px;
+    background: linear-gradient(135deg, #ff3b3b, #b30000);
+    color: #fff;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    transition: 0.25s ease;
+    font-size: 15px;
+}
+
+.btn-perfil:hover {
+    transform: scale(1.08);
+    background: linear-gradient(135deg, #ff5c5c, #e60000);
+}   
+
+/* From Uiverse.io by andrew-manzyk */ 
+.loader {
+  --color-one: #ffbf48;
+  --color-two: #be4a1d;
+  --color-three: #ffbf4780;
+  --color-four: #bf4a1d80;
+  --color-five: #ffbf4740;
+  --time-animation: 2s;
+  --size: 1; /* You can change the size */
+  position: relative;
+  border-radius: 50%;
+  transform: scale(var(--size));
+  box-shadow:
+    0 0 25px 0 var(--color-three),
+    0 20px 50px 0 var(--color-four);
+  animation: colorize calc(var(--time-animation) * 3) ease-in-out infinite;
+}
+
+.loader::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border-top: solid 1px var(--color-one);
+  border-bottom: solid 1px var(--color-two);
+  background: linear-gradient(180deg, var(--color-five), var(--color-four));
+  box-shadow:
+    inset 0 10px 10px 0 var(--color-three),
+    inset 0 -10px 10px 0 var(--color-four);
+}
+
+.loader .box {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(
+    180deg,
+    var(--color-one) 30%,
+    var(--color-two) 70%
+  );
+  mask: url(#clipping);
+  -webkit-mask: url(#clipping);
+}
+
+.loader svg {
+  position: absolute;
+}
+
+.loader svg #clipping {
+  filter: contrast(15);
+  animation: roundness calc(var(--time-animation) / 2) linear infinite;
+}
+
+.loader svg #clipping polygon {
+  filter: blur(7px);
+}
+
+.loader svg #clipping polygon:nth-child(1) {
+  transform-origin: 75% 25%;
+  transform: rotate(90deg);
+}
+
+.loader svg #clipping polygon:nth-child(2) {
+  transform-origin: 50% 50%;
+  animation: rotation var(--time-animation) linear infinite reverse;
+}
+
+.loader svg #clipping polygon:nth-child(3) {
+  transform-origin: 50% 60%;
+  animation: rotation var(--time-animation) linear infinite;
+  animation-delay: calc(var(--time-animation) / -3);
+}
+
+.loader svg #clipping polygon:nth-child(4) {
+  transform-origin: 40% 40%;
+  animation: rotation var(--time-animation) linear infinite reverse;
+}
+
+.loader svg #clipping polygon:nth-child(5) {
+  transform-origin: 40% 40%;
+  animation: rotation var(--time-animation) linear infinite reverse;
+  animation-delay: calc(var(--time-animation) / -2);
+}
+
+.loader svg #clipping polygon:nth-child(6) {
+  transform-origin: 60% 40%;
+  animation: rotation var(--time-animation) linear infinite;
+}
+
+.loader svg #clipping polygon:nth-child(7) {
+  transform-origin: 60% 40%;
+  animation: rotation var(--time-animation) linear infinite;
+  animation-delay: calc(var(--time-animation) / -1.5);
+}
+
+@keyframes rotation {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes roundness {
+  0% {
+    filter: contrast(15);
+  }
+  20% {
+    filter: contrast(3);
+  }
+  40% {
+    filter: contrast(3);
+  }
+  60% {
+    filter: contrast(15);
+  }
+  100% {
+    filter: contrast(15);
+  }
+}
+
+@keyframes colorize {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  20% {
+    filter: hue-rotate(-30deg);
+  }
+  40% {
+    filter: hue-rotate(-60deg);
+  }
+  60% {
+    filter: hue-rotate(-90deg);
+  }
+  80% {
+    filter: hue-rotate(-45deg);
+  }
+  100% {
+    filter: hue-rotate(0deg);
+  }
+}
+
+
+
+
+
+
+</style>
+</head>
+
+<body>
+
+<!-- From Uiverse.io by andrew-manzyk --> 
+<div class="loader">
+  <svg width="100" height="100" viewBox="0 0 100 100">
+    <defs>
+      <mask id="clipping">
+        <polygon points="0,0 100,0 100,100 0,100" fill="black"></polygon>
+        <polygon points="25,25 75,25 50,75" fill="white"></polygon>
+        <polygon points="50,25 75,75 25,75" fill="white"></polygon>
+        <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+        <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+        <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+        <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+      </mask>
+    </defs>
+  </svg>
+  <div class="box"></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+<div class="container">
+
+    <img src="busca/tvonline.png" class="avatar">
+
+    <div class="title">CANALES de AIRE PC2000 / en VIVO x Ramiro Valda</div>
+    <div class="subtitle">Los mejores sitios para ver TV Online  Servicio Técnico</div>
+    <p class="desc">
+        SoftWare & HardWare 2026 Transmisiones en vivo, deportes, noticias, retro y más!<br>
+        <strong>MIRA TELEVISIÓN GRATIS</strong>
+    </p>
+    <div class="subtitle">
+       <a href="https://ublockorigin.com/es" target="_blank" class="btn-perfil">
+    🚫 BLOQUEADOR ANUNCIOS GRATUITO 🚫
+</a>
+<br><br><br><br>
+
+<!-- ===== LINKS NUEVOS ===== -->
+
+<a class="link-card" href="https://zonahack.com.ar/tv" target="_blank">
+    <div class="icon">📺</div>
+    <div class="text"><b>Zona HACK TV (también app para Android)</b><span>Televisión en vivo</span></div>
+</a>
+
+<a class="link-card" href="https://5900.tv/category/vivo/television/" target="_blank">
+    <div class="icon">📺</div>
+    <div class="text"><b>5900 TV</b><span>Televisión en vivo</span></div>
+</a>
+
+<a class="link-card" href="https://tv.garden" target="_blank">
+    <div class="icon">🌍</div>
+    <div class="text"><b>TV Garden</b><span>Televisión online</span></div>
+</a>
+    
+<a class="link-card" href="http://www.freeintertv.com/" target="_blank">
+    <div class="icon">🌍</div>
+    <div class="text"><b>Free TV</b><span>Televisión online</span></div>
+</a>
+
+<a class="link-card" href="https://famelack.com" target="_blank">
+    <div class="icon">🌍</div>
+    <div class="text"><b>TV FameLACK</b><span>Televisión Mundial</span></div>
+</a>
+
+<a class="link-card" href="https://tvlibreonline.org/" target="_blank">
+    <div class="icon">🔗</div>
+    <div class="text"><b>TV Libre</b><span>Televisión libre</span></div>
+</a>
+
+<a class="link-card" href="https://photocalltv.me/" target="_blank">
+    <div class="icon">🔗</div>
+    <div class="text"><b>Photocall TV</b><span>Televisión global</span></div>
+</a>
+
+<a class="link-card" href="https://worldstvmobile.com/" target="_blank">
+    <div class="icon">📱</div>
+    <div class="text"><b>Worlds TV Mobile</b><span>TV para celulares</span></div>
+</a>
+
+<a class="link-card" href="https://news.net.ar/" target="_blank">
+    <div class="icon">📰</div>
+    <div class="text"><b>News Net</b><span>Noticias en vivo</span></div>
+</a>
+
+<a class="link-card" href="https://youtube.com/results?search_query=tv+en+vivo" target="_blank">
+    <div class="icon">▶️</div>
+    <div class="text"><b>YouTube TV</b><span>TV en vivo</span></div>
+</a>
+
+<a class="link-card" href="https://myretrotvs.com/" target="_blank">
+    <div class="icon">📺</div>
+    <div class="text"><b>My Retro TVs</b><span>Televisión retro</span></div>
+</a>
+
+<a class="link-card" href="https://lacartoons.com/" target="_blank">
+    <div class="icon">🧸</div>
+    <div class="text"><b>LA Cartoons</b><span>Dibujos animados</span></div>
+</a>
+
+<a class="link-card" href="https://b98.tv/" target="_blank">
+    <div class="icon">🧸</div>
+    <div class="text"><b>B98 TV</b><span>Dibujos animados</span></div>
+</a>
+
+<a class="link-card" href="https://wcoflix.tv/" target="_blank">
+    <div class="icon">🧸</div>
+    <div class="text"><b>WcoFLIX TV</b><span>Anime</span></div>
+</a>
+
+<a class="link-card" href="https://runtime.tv/" target="_blank">
+    <div class="icon">⏱️</div>
+    <div class="text"><b>RunTime TV</b><span>Canales gratuitos</span></div>
+</a>
+
+<a class="link-card" href="https://pluto.tv/latam/live-tv" target="_blank">
+    <div class="icon">🌐</div>
+    <div class="text"><b>Pluto TV</b><span>Televisión gratis</span></div>
+</a>
+
+<a class="link-card" href="https://freetv.com" target="_blank">
+    <div class="icon">🆓</div>
+    <div class="text"><b>Free TV</b><span>Televisión gratis</span></div>
+</a>
+
+<a class="link-card" href="https://plex.tv/es/watch-free-tv" target="_blank">
+    <div class="icon">💠</div>
+    <div class="text"><b>Plex TV</b><span>Canales gratuitos</span></div>
+</a>
+<a class="link-card" href="https://rustico-tv.net/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>RusticoTV</b><span>Deportes online</span></div>
+</a>
+<a class="link-card" href="https://angulismotv.pages.dev/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>AngurismoTV</b><span>Deportes online</span></div>
+</a>
+<a class="link-card" href="https://batmanstream.vip/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>BatmanTV</b><span>Deportes online</span></div>
+</a>
+<a class="link-card" href="https://www.futbolparapobres.com/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>Futbol para pobres</b><span>Deportes online</span></div>
+</a>
+<a class="link-card" href="https://pirlotv3.pl/index2.php" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>PirloTV</span></div>
+</a>
+<a class="link-card" href="https://elitegoltv.blog" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>EliteGOL</span></div>
+</a>
+<a class="link-card" href="https://zonahack.com.ar/futbol" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>ZonaHack Fútbol</b><span>Deportes en vivo</span></div>
+</a>
+   <a class="link-card" href="https://67sports.nl/sport/football" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>67 Sports</b><span>Futbol en VIVO</span></div>
+</a> 
+<a class="link-card" href="https://librefutboltv.com.ar" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>Libre Fútbol TV</b><span>Fútbol en vivo</span></div>
+</a>
+
+<a class="link-card" href="https://futbolparatodos.com.ar/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>Fútbol para Todos</b><span>Fútbol online</span></div>
+</a>
+
+<a class="link-card" href="https://correodelsur.com/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>Correo del sur Bryan</b><span>Diarios de sucre</span></div>
+</a>
+
+
+ <a class="link-card" href="https://buffsports.io/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>Buff Sports</b><span>Deportes online</span></div>
+</a>    
+<a class="link-card" href="https://streamfree.app/" target="_blank">
+    <div class="icon">⚽</div>
+    <div class="text"><b>Stream FREE</b><span>Deportes online</span></div>
+</a>
+  <br>      
+<a class="link-card" href="" target="_blank">
+    <div class="icon">📱</div>
+    <div class="text"><b>APP para Android</b><span>TV/Celular/TVBox y Sistemas Android</span></div>
+</a>
+   <a class="link-card" href="" target="_blank">
+    <div class="icon">🔢</div>
+    <div class="text"><b>Códigos Downloader</b><span>para APP Downloader TVSmart</span></div>
+</a>    
+<a class="link-card" href="" target="_blank">
+    <div class="icon">🤝</div>
+    <div class="text"><b>Suscripciones OFICIALES + Económicas</b><span>Plataformas oficiales</span></div>
+</a>   
+  <!-- PIE -->
+    <footer>
+        <strong>VALORA MI TRABAJO ok </strong>🙏🏻 porfa!<br>¿Querés invitarme un cafecito?
+        <br>
+        <a class="cafecito" href="" target="_blank">
+            ☕ Invitame un café
+        </a>
+        <br><br>Cualquier ayuda sirve!<br>
+    </footer>
+
+</div></div>
+    <!-- === CARTEL REMOTO === -->
+<div id="cartel-remoto">
+  <button id="cerrar-cartel" onclick="this.parentElement.style.display='none'">&times;</button>
+  <a href="https://wa.me" target="_blank">
+    <img id="img-remoto" src="" alt="Soporte">
+  </a>
+</div>
+<script>
+  const imagenes = [
+    "banner_remoto.png",
+    "banner_remoto2.png"
+  ];
+
+  const imagenRandom = imagenes[Math.floor(Math.random() * imagenes.length)];
+  document.getElementById("img-remoto").src = imagenRandom;
+</script>
+<script>
+setTimeout(() => {
+    document.getElementById("cartel-remoto").classList.add("mostrar");
+}, 300);
+
+setTimeout(() => {
+    document.getElementById("cartel-remoto").classList.remove("mostrar");
+}, 10000);
+
+document.getElementById("cerrar-cartel").onclick = () => {
+    document.getElementById("cartel-remoto").classList.remove("mostrar");
+};
+</script>
+
+</body>
+</html>
